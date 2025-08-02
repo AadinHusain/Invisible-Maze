@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+    <title>Invisible Maze</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet">
+    <style>
+      :root {
+        --bg-dark-space: #1a2a45; /* Deep night blue */
+        --primary-accent: #ffcc00; /* Bright yellow (firefly) */
+        --secondary-accent: #3498db; /* Soft blue */
+        --tertiary-accent: #2980b9; /* Deeper blue */
+        --info-accent: #e67e22; /* Orange */
+        --success-accent: #2ecc71; /* Green */
+        
+        --text-primary: #f0f4f8;
+        --text-secondary: #bdc3c7;
+        
+        --panel-bg: rgba(26, 42, 69, 0.7);
+        --panel-border: rgba(52, 152, 219, 0.4);
+        --danger: #e74c3c;
+      }
+
+      body, html {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100dvh; /* Use dynamic viewport height */
+        font-family: 'Patrick Hand', cursive;
+        background-color: var(--bg-dark-space);
+        color: var(--text-primary);
+        overflow: hidden;
+      }
+      
+      @keyframes move-fireflies {
+          from { transform: translateY(0px); }
+          to { transform: translateY(-1000px); }
+      }
+      .fireflies { position: absolute; top: 0; left: 0; right: 0; bottom: 0; width: 100%; height: 100%; display: block; background: transparent url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="1000px"><defs><pattern id="fireflies" patternUnits="userSpaceOnUse" width="150" height="150"><circle cx="20" cy="50" r="1.5" fill="%23ffcc00" opacity="0.8"><animate attributeName="opacity" values="0.2;1;0.2" dur="2s" repeatCount="indefinite" /></circle><circle cx="100" cy="100" r="1.2" fill="%23ffcc00" opacity="0.8"><animate attributeName="opacity" values="0.8;0.1;0.8" dur="2.5s" repeatCount="indefinite" /></circle><circle cx="75" cy="20" r="1" fill="%23ffcc00" opacity="0.6"><animate attributeName="opacity" values="0.5;1;0.5" dur="1.8s" repeatCount="indefinite" /></circle></pattern></defs><rect width="100%" height="100%" fill="url(%23fireflies)"/></svg>') repeat-y; animation: move-fireflies 80s linear infinite; opacity: 0.6; }
+
+      #root {
+        width: 100%;
+        height: 100%;
+        max-width: 480px;
+        margin: 0 auto;
+        background-color: transparent;
+        position: relative;
+        overflow: hidden;
+        touch-action: none;
+        display: flex;
+        flex-direction: column;
+      }
+      
+      .font-display {
+        font-family: 'Patrick Hand', cursive;
+      }
+      
+      /* Main Title Style */
+      .main-title {
+         font-family: 'Patrick Hand', cursive;
+         @apply text-white uppercase;
+         font-size: clamp(3.5rem, 15vw, 6rem);
+         letter-spacing: 0.05em;
+         text-shadow: 2px 2px 5px rgba(0,0,0,0.3);
+      }
+      
+      /* Glass Panel Style */
+      .glass-panel {
+        background: linear-gradient(135deg, var(--panel-bg), rgba(41, 128, 185, 0.3));
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        @apply border rounded-2xl relative p-4 shadow-2xl;
+        border-color: var(--panel-border);
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+      }
+      
+      /* Panel Header Style */
+      .panel-header {
+        font-family: 'Patrick Hand', cursive;
+        @apply uppercase text-white text-center rounded-t-lg py-2 px-6;
+        font-size: clamp(2rem, 8vw, 2.5rem);
+        background: linear-gradient(to top, rgba(0,0,0,0.2), transparent);
+        text-shadow: 1px 1px 3px rgba(0,0,0,0.2);
+        border-bottom: 1px solid var(--panel-border);
+      }
+      
+      /* --- Button Styles --- */
+      .button-base {
+        @apply font-bold w-full uppercase tracking-wider rounded-xl px-4 py-3 transition-all duration-200 ease-in-out text-white border-2;
+        font-family: 'Patrick Hand', cursive;
+        font-size: clamp(1.3rem, 5vw, 1.5rem);
+        text-shadow: 1px 1px 3px rgba(0,0,0,0.4);
+      }
+      .button-base:not(:disabled):active {
+        @apply transform scale-95;
+      }
+      .button-base:disabled {
+        @apply opacity-50 cursor-not-allowed saturate-50;
+      }
+      
+      .primary-button { /* Yellow/Orange */
+        @apply button-base;
+        background: linear-gradient(135deg, var(--primary-accent), var(--info-accent));
+        border-color: rgba(255, 255, 255, 0.3);
+      }
+      .primary-button:not(:disabled):hover {
+         box-shadow: 0 0 15px var(--primary-accent);
+         border-color: var(--primary-accent);
+      }
+      
+      .secondary-button { /* Blue */
+        @apply button-base;
+        background: linear-gradient(135deg, var(--secondary-accent), var(--tertiary-accent));
+        border-color: rgba(255, 255, 255, 0.2);
+      }
+      .secondary-button:not(:disabled):hover {
+         box-shadow: 0 0 15px var(--secondary-accent);
+         border-color: var(--secondary-accent);
+      }
+      
+      .danger-button {
+        @apply button-base;
+        background: linear-gradient(135deg, var(--danger), #c0392b);
+        border-color: rgba(255,255,255,0.2);
+      }
+      .danger-button:not(:disabled):hover {
+        box-shadow: 0 0 15px var(--danger);
+      }
+      
+      .tertiary-button {
+        @apply button-base;
+        background-color: rgba(255, 255, 255, 0.1);
+        border-color: rgba(255, 255, 255, 0.2);
+      }
+      .tertiary-button:not(:disabled):hover {
+        background-color: rgba(255, 255, 255, 0.2);
+        border-color: var(--text-primary);
+      }
+
+      /* Game Screen Controls */
+      .d-pad-button {
+        @apply w-full h-full flex items-center justify-center text-white transition-all duration-200 ease-in-out transform rounded-full shadow-lg;
+        background: linear-gradient(145deg, var(--secondary-accent), var(--tertiary-accent));
+        border: 2px solid rgba(255, 255, 255, 0.1);
+        box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3), inset 0 2px 2px rgba(255, 255, 255, 0.2);
+      }
+      .d-pad-button:not(:disabled):hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(52, 152, 219, 0.4);
+      }
+      .d-pad-button:not(:disabled):active {
+        transform: scale(0.95);
+      }
+      
+      .peek-button {
+        @apply relative w-full h-full flex items-center justify-center transition-all duration-200 ease-in-out transform rounded-full shadow-2xl;
+        color: white;
+        background: linear-gradient(145deg, var(--primary-accent), var(--info-accent));
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        box-shadow: 0 0 20px var(--primary-accent), inset 0 2px 4px rgba(255,255,255,0.3);
+      }
+       .peek-button:not(:disabled):hover {
+        transform: scale(1.05);
+        box-shadow: 0 0 30px var(--primary-accent), inset 0 2px 4px rgba(255,255,255,0.3);
+      }
+       .peek-button:not(:disabled):active {
+        transform: scale(0.95);
+      }
+       .peek-button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        box-shadow: none;
+      }
+      
+      /* --- Other UI elements --- */
+      .hud-button {
+        @apply w-12 h-12 flex items-center justify-center rounded-full transition-all duration-200;
+        background-color: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+      }
+      .hud-button:not(:disabled):hover {
+          background-color: rgba(255, 255, 255, 0.2);
+          border-color: var(--text-primary);
+          transform: scale(1.1);
+      }
+      .hud-button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      .hint-panel {
+        @apply bg-slate-900/80 border border-[var(--primary-accent)] p-4 rounded-lg z-20 animate-fade-in text-center backdrop-blur-sm shadow-lg;
+        box-shadow: 0 0 25px rgba(255, 204, 0, 0.3);
+      }
+      
+      /* Enhanced button hover effects */
+      .primary-button:not(:disabled):hover {
+         box-shadow: 0 0 15px var(--primary-accent);
+         border-color: var(--primary-accent);
+         transform: translateY(-2px);
+      }
+      
+      .secondary-button:not(:disabled):hover {
+         box-shadow: 0 0 15px var(--secondary-accent);
+         border-color: var(--secondary-accent);
+         transform: translateY(-2px);
+      }
+      
+      .tertiary-button:not(:disabled):hover {
+        background-color: rgba(255, 255, 255, 0.2);
+        border-color: var(--text-primary);
+        transform: translateY(-2px);
+      }
+      
+      /* Pulse animation for important buttons */
+      @keyframes pulse-glow {
+        0% { box-shadow: 0 0 5px var(--primary-accent); }
+        50% { box-shadow: 0 0 20px var(--primary-accent), 0 0 30px var(--primary-accent); }
+        100% { box-shadow: 0 0 5px var(--primary-accent); }
+      }
+      
+      .pulse-glow {
+        animation: pulse-glow 2s infinite;
+      }
+      
+      /* --- Animations --- */
+      @keyframes slide-in-up {
+          from { opacity: 0; transform: translateY(30px); }
+          to { opacity: 1; transform: translateY(0); }
+      }
+      .animate-slide-in-up { animation: slide-in-up 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards; }
+
+      @keyframes fade-in {
+          from { opacity: 0; }
+          to { opacity: 1; }
+      }
+      .animate-fade-in { animation: fade-in 0.4s ease-out forwards; }
+      
+      @keyframes content-fade-in {
+          from { opacity: 0; }
+          to { opacity: 1; }
+      }
+      .animate-content-fade-in { animation: content-fade-in 0.5s ease-out forwards; }
+
+      @keyframes beacon-pulse {
+          from { opacity: 1; stroke-width: 0.5; }
+          to { opacity: 0; stroke-width: 0.1; }
+      }
+      
+      @keyframes control-highlight {
+        0% { border-color: var(--success-accent); box-shadow: 0 0 15px 2px var(--success-accent); }
+        50% { border-color: var(--success-accent); box-shadow: 0 0 25px 5px var(--success-accent); }
+        100% { border-color: var(--success-accent); box-shadow: 0 0 15px 2px var(--success-accent); }
+      }
+      .highlight-control { animation: control-highlight 1.5s infinite ease-in-out; }
+    </style>
+  <script type="importmap">
+{
+  "imports": {
+    "react/": "https://esm.sh/react@^19.1.0/",
+    "react": "https://esm.sh/react@^19.1.0",
+    "react-dom/": "https://esm.sh/react-dom@^19.1.0/",
+    "@vercel/node": "https://esm.sh/@vercel/node@^5.3.6",
+    "@google/genai": "https://esm.sh/@google/genai@^1.9.0"
+  }
+}
+</script>
+<link rel="stylesheet" href="/index.css">
+</head>
+  <body>
+    <noscript>You need to enable JavaScript to run this app.</noscript>
+    <div class="fireflies"></div>
+    <div id="root"></div>
+  <script type="module" src="/index.tsx"></script>
+</body>
+</html>

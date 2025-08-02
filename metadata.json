@@ -1,0 +1,6 @@
+{
+  "name": "Invisible Maze - Levels",
+  "description": "A mobile web game where players navigate a hidden maze using only sound and haptic feedback. Features 10 unlockable levels, each with a unique maze to memorize and solve.",
+  "requestFramePermissions": [],
+  "prompt": ""
+}
